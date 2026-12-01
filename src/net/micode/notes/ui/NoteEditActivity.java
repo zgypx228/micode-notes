@@ -57,6 +57,7 @@ import net.micode.notes.data.Notes;
 import net.micode.notes.data.Notes.TextNote;
 import net.micode.notes.model.WorkingNote;
 import net.micode.notes.model.WorkingNote.NoteSettingChangedListener;
+import net.micode.notes.tool.SearchUtils;
 import net.micode.notes.tool.DataUtils;
 import net.micode.notes.tool.ResourceParser;
 import net.micode.notes.tool.ResourceParser.TextAppearanceResources;
@@ -66,10 +67,9 @@ import net.micode.notes.widget.NoteWidgetProvider_2x;
 import net.micode.notes.widget.NoteWidgetProvider_4x;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 
 public class NoteEditActivity extends Activity implements OnClickListener,
@@ -147,7 +147,6 @@ public class NoteEditActivity extends Activity implements OnClickListener,
     private LinearLayout mEditTextList;
 
     private String mUserQuery;
-    private Pattern mPattern;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -708,19 +707,27 @@ public class NoteEditActivity extends Activity implements OnClickListener,
         mEditTextList.setVisibility(View.VISIBLE);
     }
 
+    /**
+     * 对正文中命中的搜索关键字加背景色高亮，返回可直接 setText 的 Spannable。
+     *
+     * <p><b>维护项 M4 改动</b>：正则构造与区间扫描已下沉到
+     * {@link SearchUtils#findAll(CharSequence, String)}，本方法只保留"区间 → Span"的视图职责。
+     * 由此获得两点收益：
+     * <ul>
+     *   <li>用户输入 "("、"*"、"[" 等正则元字符不再抛 PatternSyntaxException（原实现会崩溃）；</li>
+     *   <li>匹配规则与列表页摘要高亮共用同一套实现，搜索体验前后一致。</li>
+     * </ul>
+     */
     private Spannable getHighlightQueryResult(String fullText, String userQuery) {
         SpannableString spannable = new SpannableString(fullText == null ? "" : fullText);
-        if (!TextUtils.isEmpty(userQuery)) {
-            mPattern = Pattern.compile(userQuery);
-            Matcher m = mPattern.matcher(fullText);
-            int start = 0;
-            while (m.find(start)) {
-                spannable.setSpan(
-                        new BackgroundColorSpan(this.getResources().getColor(
-                                R.color.user_query_highlight)), m.start(), m.end(),
-                        Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-                start = m.end();
-            }
+        List<SearchUtils.Range> ranges = SearchUtils.findAll(fullText, userQuery);
+        if (ranges.isEmpty()) {
+            return spannable;
+        }
+        int color = this.getResources().getColor(R.color.user_query_highlight);
+        for (SearchUtils.Range range : ranges) {
+            spannable.setSpan(new BackgroundColorSpan(color), range.start, range.end,
+                    Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         }
         return spannable;
     }

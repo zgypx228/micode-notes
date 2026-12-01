@@ -37,6 +37,8 @@ public class NotesListAdapter extends CursorAdapter {
     private HashMap<Integer, Boolean> mSelectedIndex;
     private int mNotesCount;
     private boolean mChoiceMode;
+    /** 当前搜索串，非空时列表项摘要按命中位置截取并高亮（维护项 M4）。 */
+    private String mHighlightQuery;
 
     public static class AppWidgetAttribute {
         public int widgetId;
@@ -60,13 +62,30 @@ public class NotesListAdapter extends CursorAdapter {
         if (view instanceof NotesListItem) {
             NoteItemData itemData = new NoteItemData(context, cursor);
             ((NotesListItem) view).bind(context, itemData, mChoiceMode,
-                    isSelectedItem(cursor.getPosition()));
+                    isSelectedItem(cursor.getPosition()), mHighlightQuery);
         }
     }
 
     public void setCheckedItem(final int position, final boolean checked) {
         mSelectedIndex.put(position, checked);
         notifyDataSetChanged();
+    }
+
+    /**
+     * 设置列表的搜索关键字。设置后会触发一次重绘，使已显示的列表项立即按新关键字高亮。
+     *
+     * @param query 搜索串，null 或空白表示取消高亮
+     */
+    public void setHighlightQuery(String query) {
+        if (query == null ? mHighlightQuery == null : query.equals(mHighlightQuery)) {
+            return;
+        }
+        mHighlightQuery = query;
+        notifyDataSetChanged();
+    }
+
+    public String getHighlightQuery() {
+        return mHighlightQuery;
     }
 
     public boolean isInChoiceMode() {

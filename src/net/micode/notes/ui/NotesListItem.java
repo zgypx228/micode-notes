@@ -17,7 +17,10 @@
 package net.micode.notes.ui;
 
 import android.content.Context;
+import android.text.SpannableString;
+import android.text.TextUtils;
 import android.text.format.DateUtils;
+import android.text.style.BackgroundColorSpan;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.ImageView;
@@ -27,6 +30,7 @@ import android.widget.TextView;
 import net.micode.notes.R;
 import net.micode.notes.data.Notes;
 import net.micode.notes.tool.DataUtils;
+import net.micode.notes.tool.SearchUtils;
 import net.micode.notes.tool.ResourceParser.NoteItemBgResources;
 
 
@@ -49,6 +53,20 @@ public class NotesListItem extends LinearLayout {
     }
 
     public void bind(Context context, NoteItemData data, boolean choiceMode, boolean checked) {
+        bind(context, data, choiceMode, checked, null);
+    }
+
+    /**
+     * 带搜索关键字的绑定重载（维护项 M4）。
+     *
+     * <p>当 {@code highlightQuery} 非空时，摘要不再简单取首行，而是调用
+     * {@link SearchUtils#extractSnippet(String, String, int)} 以"第一处命中"为中心截取窗口，
+     * 并对命中片段加背景色，使列表页也能一眼看到关键字落在哪里。
+     *
+     * @param highlightQuery 当前搜索串；为 null 或空白时退化为原有首行摘要行为
+     */
+    public void bind(Context context, NoteItemData data, boolean choiceMode, boolean checked,
+            String highlightQuery) {
         if (choiceMode && data.getType() == Notes.TYPE_NOTE) {
             mCheckBox.setVisibility(View.VISIBLE);
             mCheckBox.setChecked(checked);
@@ -68,7 +86,7 @@ public class NotesListItem extends LinearLayout {
             mCallName.setVisibility(View.VISIBLE);
             mCallName.setText(data.getCallName());
             mTitle.setTextAppearance(context,R.style.TextAppearanceSecondaryItem);
-            mTitle.setText(DataUtils.getFormattedSnippet(data.getSnippet()));
+            bindSnippet(context, mTitle, data.getSnippet(), highlightQuery);
             if (data.hasAlert()) {
                 mAlert.setImageResource(R.drawable.clock);
                 mAlert.setVisibility(View.VISIBLE);
@@ -85,7 +103,7 @@ public class NotesListItem extends LinearLayout {
                                 data.getNotesCount()));
                 mAlert.setVisibility(View.GONE);
             } else {
-                mTitle.setText(DataUtils.getFormattedSnippet(data.getSnippet()));
+                bindSnippet(context, mTitle, data.getSnippet(), highlightQuery);
                 if (data.hasAlert()) {
                     mAlert.setImageResource(R.drawable.clock);
                     mAlert.setVisibility(View.VISIBLE);
@@ -97,6 +115,25 @@ public class NotesListItem extends LinearLayout {
         mTime.setText(DateUtils.getRelativeTimeSpanString(data.getModifiedDate()));
 
         setBackground(data);
+    }
+
+    /**
+     * 把便签正文渲染为"可高亮的单行摘要"。
+     */
+    private void bindSnippet(Context context, TextView view, String snippet, String query) {
+        if (TextUtils.isEmpty(query)) {
+            view.setText(DataUtils.getFormattedSnippet(snippet));
+            return;
+        }
+        SearchUtils.Snippet s = SearchUtils.extractSnippet(snippet, query,
+                SearchUtils.DEFAULT_RADIUS);
+        SpannableString spannable = new SpannableString(s.text);
+        int color = context.getResources().getColor(R.color.user_query_highlight);
+        for (SearchUtils.Range range : s.ranges) {
+            spannable.setSpan(new BackgroundColorSpan(color), range.start, range.end,
+                    SpannableString.SPAN_INCLUSIVE_EXCLUSIVE);
+        }
+        view.setText(spannable);
     }
 
     private void setBackground(NoteItemData data) {
