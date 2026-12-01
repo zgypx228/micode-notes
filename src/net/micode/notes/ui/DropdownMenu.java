@@ -27,6 +27,11 @@ import android.widget.PopupMenu.OnMenuItemClickListener;
 
 import net.micode.notes.R;
 
+/**
+ * 下拉菜单辅助类：把 PopupMenu 与触发按钮绑定，简化列表页"更多操作"菜单的构建。
+ *
+ * @author MiNotes 维护小组
+ */
 public class DropdownMenu {
     private Button mButton;
     private PopupMenu mPopupMenu;

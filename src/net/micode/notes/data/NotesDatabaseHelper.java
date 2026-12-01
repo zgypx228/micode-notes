@@ -27,6 +27,14 @@ import net.micode.notes.data.Notes.DataConstants;
 import net.micode.notes.data.Notes.NoteColumns;
 
 
+/**
+ * 持久层骨架：继承 {@link android.database.sqlite.SQLiteOpenHelper}，负责 note、data 两张表的
+ * 建表、触发器创建以及版本升级（onCreate / onUpgrade）。
+ * <p>设计要点：把"表结构定义"收敛在一个类里，通过 DB_VERSION 递增实现平滑升级；
+ * 升级时采用"重建表 + 迁移数据"策略，避免 ALTER TABLE 的兼容性陷阱。
+ *
+ * @author MiNotes 维护小组
+ */
 public class NotesDatabaseHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "note.db";
 
@@ -210,6 +218,10 @@ public class NotesDatabaseHelper extends SQLiteOpenHelper {
         super(context, DB_NAME, null, DB_VERSION);
     }
 
+    /**
+     * 创建 note 表：以 parent_id 自关联表达"文件夹—便签"的树形结构，
+     * 并用 type 字段区分便签(0) / 文件夹(1) / 系统项(2)，避免为文件夹单独建表。
+     */
     public void createNoteTable(SQLiteDatabase db) {
         db.execSQL(CREATE_NOTE_TABLE_SQL);
         reCreateNoteTableTriggers(db);
@@ -217,6 +229,11 @@ public class NotesDatabaseHelper extends SQLiteOpenHelper {
         Log.d(TAG, "note table has been created");
     }
 
+    /**
+     * 重建 note 表上的触发器。
+     * <p>核心作用：当便签的 parent_id 变化时自动维护其所属文件夹的 notes_count，
+     * 把"计数一致性"这种易错逻辑下沉到数据库层，避免各业务代码重复计算。
+     */
     private void reCreateNoteTableTriggers(SQLiteDatabase db) {
         db.execSQL("DROP TRIGGER IF EXISTS increase_folder_count_on_update");
         db.execSQL("DROP TRIGGER IF EXISTS decrease_folder_count_on_update");
@@ -235,6 +252,9 @@ public class NotesDatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(FOLDER_MOVE_NOTES_ON_TRASH_TRIGGER);
     }
 
+    /**
+     * 插入系统保留文件夹记录（根目录、通话记录、回收站等），使用负数 ID 与用户数据隔离。
+     */
     private void createSystemFolder(SQLiteDatabase db) {
         ContentValues values = new ContentValues();
 

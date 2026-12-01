@@ -29,6 +29,11 @@ import android.content.DialogInterface.OnClickListener;
 import android.text.format.DateFormat;
 import android.text.format.DateUtils;
 
+/**
+ * 日期时间选择对话框：对 DateTimePicker 的 Dialog 封装，对外暴露 OnDateTimeSetListener 回调。
+ *
+ * @author MiNotes 维护小组
+ */
 public class DateTimePickerDialog extends AlertDialog implements OnClickListener {
 
     private Calendar mDate = Calendar.getInstance();

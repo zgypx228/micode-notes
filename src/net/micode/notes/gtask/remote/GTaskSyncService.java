@@ -23,6 +23,12 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.IBinder;
 
+/**
+ * 同步服务：以 Service 形式托管同步过程，保证用户退出界面后同步仍可完成；
+ * 同时通过 onLowMemory 回调主动让路，体现移动端资源敏感性设计。
+ *
+ * @author MiNotes 维护小组
+ */
 public class GTaskSyncService extends Service {
     public final static String ACTION_STRING_NAME = "sync_action_type";
 

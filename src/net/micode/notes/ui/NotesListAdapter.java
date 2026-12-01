@@ -31,6 +31,13 @@ import java.util.HashSet;
 import java.util.Iterator;
 
 
+/**
+ * 列表适配器：继承 CursorAdapter，把 note 表游标行包装为 {@link NoteItemData} 后交给
+ * {@link NotesListItem} 渲染；同时维护多选状态（mSelectedIndex）与便签计数。
+ * <p>已识别缺陷：多选状态以"位置下标"为键，列表因删除/刷新发生位置漂移后选中项会错位。
+ *
+ * @author MiNotes 维护小组
+ */
 public class NotesListAdapter extends CursorAdapter {
     private static final String TAG = "NotesListAdapter";
     private Context mContext;
@@ -51,11 +58,19 @@ public class NotesListAdapter extends CursorAdapter {
     }
 
     @Override
+    /**
+     * 创建列表项视图。CursorAdapter 的复用机制要求 newView 只负责"造壳"，不绑定数据。
+     */
     public View newView(Context context, Cursor cursor, ViewGroup parent) {
         return new NotesListItem(context);
     }
 
     @Override
+    /**
+     * 把游标当前行绑定到列表项视图。
+     * <p>每次绑定都新建 NoteItemData，好处是视图不持有过期游标；
+     * 代价是频繁 GC，后续可用 ViewHolder + 复用对象优化。
+     */
     public void bindView(View view, Context context, Cursor cursor) {
         if (view instanceof NotesListItem) {
             NoteItemData itemData = new NoteItemData(context, cursor);
@@ -64,6 +79,12 @@ public class NotesListAdapter extends CursorAdapter {
         }
     }
 
+    /**
+     * 设置某一项的选中状态。
+     * <p>【缺陷定位】此处以 position 作为 mSelectedIndex 的键，而 position 是"当前列表位置"，
+     * 删除、筛选、排序后同一 position 会指向不同便签，导致选中态串位甚至误删。
+     * 修复方案见维护记录 M5：改用便签 ID（getItemId）作为键。
+     */
     public void setCheckedItem(final int position, final boolean checked) {
         mSelectedIndex.put(position, checked);
         notifyDataSetChanged();
@@ -78,6 +99,11 @@ public class NotesListAdapter extends CursorAdapter {
         mChoiceMode = mode;
     }
 
+    /**
+     * 全选 / 全不选。
+     * <p>遍历中反复调用 setCheckedItem，而后者每次都 notifyDataSetChanged，
+     * 形成 O(n²) 的无效刷新；属于性能层面的质量问题，维护中一并优化为批量提交。
+     */
     public void selectAll(boolean checked) {
         Cursor cursor = getCursor();
         for (int i = 0; i < getCount(); i++) {
@@ -89,6 +115,11 @@ public class NotesListAdapter extends CursorAdapter {
         }
     }
 
+    /**
+     * 收集所有已勾选项对应的便签 ID。
+     * <p>由于键是 position，这里必须再通过 getItemId(position) 换算成 ID，
+     * 正是这层"位置→ID"的间接映射在列表变化后失效，构成缺陷根因。
+     */
     public HashSet<Long> getSelectedItemIds() {
         HashSet<Long> itemSet = new HashSet<Long>();
         for (Integer position : mSelectedIndex.keySet()) {
@@ -143,6 +174,10 @@ public class NotesListAdapter extends CursorAdapter {
         return count;
     }
 
+    /**
+     * 判断是否已全选。注意 mNotesCount 只统计 TODO 类型为便签的项，
+     * 文件夹不计入，否则"全选"判定会永远为假。
+     */
     public boolean isAllSelected() {
         int checkedCount = getSelectedCount();
         return (checkedCount != 0 && checkedCount == mNotesCount);
@@ -167,6 +202,10 @@ public class NotesListAdapter extends CursorAdapter {
         calcNotesCount();
     }
 
+    /**
+     * 重新统计列表中的便签数量（不含文件夹）。onContentChanged 与 changeCursor 时都会调用，
+     * 保证全选状态判定使用的是最新计数。
+     */
     private void calcNotesCount() {
         mNotesCount = 0;
         for (int i = 0; i < getCount(); i++) {

@@ -48,6 +48,13 @@ import java.util.Iterator;
 import java.util.Map;
 
 
+/**
+ * 同步调度中枢（单例 + 同步锁）：实现"本地 → 远端"与"远端 → 本地"的双向合并算法，
+ * 维护 gid 映射表，处理冲突（同一便签两端均修改时以本地为准并重新推送）。
+ * <p>本类是系统中复杂度最高的类，也是并发风险最集中的位置。
+ *
+ * @author MiNotes 维护小组
+ */
 public class GTaskManager {
     private static final String TAG = GTaskManager.class.getSimpleName();
 

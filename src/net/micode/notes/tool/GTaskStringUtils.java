@@ -16,6 +16,11 @@
 
 package net.micode.notes.tool;
 
+/**
+ * 同步常量表：集中定义 JSON 键名与本地约定的固定字符串，避免魔法字符串散落各处。
+ *
+ * @author MiNotes 维护小组
+ */
 public class GTaskStringUtils {
 
     public final static String GTASK_JSON_ACTION_ID = "action_id";

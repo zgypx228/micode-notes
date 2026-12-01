@@ -28,6 +28,11 @@ import net.micode.notes.data.Notes;
 import net.micode.notes.data.Notes.NoteColumns;
 
 
+/**
+ * 开机广播接收器：设备重启后 AlarmManager 中的闹钟会全部丢失，本类在开机时重新注册所有便签闹钟。
+ *
+ * @author MiNotes 维护小组
+ */
 public class AlarmInitReceiver extends BroadcastReceiver {
 
     private static final String [] PROJECTION = new String [] {

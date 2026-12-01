@@ -72,6 +72,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 
+/**
+ * 便签编辑界面：承担正文编辑、清单模式切换、背景色 / 字号切换、闹钟设置、
+ * 搜索关键字高亮以及编辑结果的落库（委托 WorkingNote）。
+ * <p>关键设计：编辑过程只改内存中的 WorkingNote，onPause/返回时才 saveNote，
+ * 减少数据库写入次数，但也因此需要 isWorthSaving 之类的"脏判定"来避免无效写。
+ *
+ * @author MiNotes 维护小组
+ */
 public class NoteEditActivity extends Activity implements OnClickListener,
         NoteSettingChangedListener, OnTextViewChangeListener {
     private class HeadViewHolder {
@@ -691,6 +699,10 @@ public class NoteEditActivity extends Activity implements OnClickListener,
         }
     }
 
+    /**
+     * 把整段正文按行拆分为清单条目，动态向 LinearLayout 添加子 View。
+     * <p>末尾额外添加一个空条目用于"继续输入"，并在其后 requestFocus 引导焦点。
+     */
     private void switchToListMode(String text) {
         mEditTextList.removeAllViews();
         String[] items = text.split("\n");
@@ -708,6 +720,12 @@ public class NoteEditActivity extends Activity implements OnClickListener,
         mEditTextList.setVisibility(View.VISIBLE);
     }
 
+    /**
+     * 对正文中命中的搜索关键字加背景色高亮，返回可直接 setText 的 Spannable。
+     * <p>【缺陷定位】Pattern.compile(userQuery) 直接把用户输入当作正则表达式，
+     * 用户输入 "(" "*" "[" 等字符会抛 PatternSyntaxException 导致崩溃；
+     * 且区分大小写，与用户直觉不符。改进方案见维护记录 M4。
+     */
     private Spannable getHighlightQueryResult(String fullText, String userQuery) {
         SpannableString spannable = new SpannableString(fullText == null ? "" : fullText);
         if (!TextUtils.isEmpty(userQuery)) {
@@ -782,6 +800,10 @@ public class NoteEditActivity extends Activity implements OnClickListener,
         }
     }
 
+    /**
+     * 从清单模式的各子控件回收文本，重新拼接为带 [x] / [ ] 前缀的正文，
+     * 是"视图状态 → 模型文本"的反向同步。
+     */
     private boolean getWorkingText() {
         boolean hasChecked = false;
         if (mWorkingNote.getCheckListMode() == TextNote.MODE_CHECK_LIST) {

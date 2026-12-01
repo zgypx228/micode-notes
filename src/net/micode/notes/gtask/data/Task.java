@@ -32,6 +32,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 
+/**
+ * 同步对象：对应 Google Tasks 中的一条 task，实现 Node 声明的 JSON 与本地字段互转。
+ *
+ * @author MiNotes 维护小组
+ */
 public class Task extends Node {
     private static final String TAG = Task.class.getSimpleName();
 

@@ -35,6 +35,15 @@ import net.micode.notes.data.Notes.NoteColumns;
 import net.micode.notes.data.NotesDatabaseHelper.TABLE;
 
 
+/**
+ * 数据访问门面：实现 {@link android.content.ContentProvider}，把 SQLite 数据库以
+ * content://micode_notes/note 与 content://micode_notes/data 两种 URI 形式对外暴露，
+ * 内部用 {@link android.content.UriMatcher} 做 URI 路由，最终委托给 SQLiteDatabase 执行。
+ * <p>职责边界：只做"URI → 表操作"的翻译与通知（notifyChange），不含业务规则；
+ * 业务规则由 model 层承担，从而保证 Provider 可被其它 App（如桌面小部件进程）复用。
+ *
+ * @author MiNotes 维护小组
+ */
 public class NotesProvider extends ContentProvider {
     private static final UriMatcher mMatcher;
 
@@ -86,6 +95,11 @@ public class NotesProvider extends ContentProvider {
     }
 
     @Override
+    /**
+     * 查询入口：按 URI 路由到 note 表或 data 表，并针对"单条"与"列表"两种 match 结果
+     * 追加 _id 限制条件。
+     * <p>注意 cursor.setNotificationUri 的调用——这是 CursorAdapter 能自动刷新的前提。
+     */
     public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs,
             String sortOrder) {
         Cursor c = null;
@@ -148,6 +162,9 @@ public class NotesProvider extends ContentProvider {
     }
 
     @Override
+    /**
+     * 插入入口：写入后立即 notifyChange，驱动所有观察该 URI 的界面刷新。
+     */
     public Uri insert(Uri uri, ContentValues values) {
         SQLiteDatabase db = mHelper.getWritableDatabase();
         long dataId = 0, noteId = 0, insertedId = 0;
@@ -182,6 +199,9 @@ public class NotesProvider extends ContentProvider {
     }
 
     @Override
+    /**
+     * 删除入口。对系统文件夹做了保护性判断，防止上层误传导致系统目录被清空。
+     */
     public int delete(Uri uri, String selection, String[] selectionArgs) {
         int count = 0;
         String id = null;

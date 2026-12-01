@@ -37,6 +37,12 @@ import net.micode.notes.R;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 自定义 EditText：在系统 EditText 基础上增加"文本变化回调"与"序号"属性，
+ * 使清单模式下的每个子条目都能被父容器识别与回收。
+ *
+ * @author MiNotes 维护小组
+ */
 public class NoteEditText extends EditText {
     private static final String TAG = "NoteEditText";
     private int mIndex;

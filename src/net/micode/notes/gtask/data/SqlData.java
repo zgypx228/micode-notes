@@ -35,6 +35,12 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 
+/**
+ * 本地数据行的内存映像：把 data 表的一行（正文、闹钟时间、电话等）封装为对象，
+ * 并提供与 JSON 的双向转换，供同步引擎读写。
+ *
+ * @author MiNotes 维护小组
+ */
 public class SqlData {
     private static final String TAG = SqlData.class.getSimpleName();
 

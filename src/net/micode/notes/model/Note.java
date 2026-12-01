@@ -34,6 +34,13 @@ import net.micode.notes.data.Notes.TextNote;
 import java.util.ArrayList;
 
 
+/**
+ * 领域模型（轻量值对象）：对应数据库 note 表的一条记录，内部用 HashMap 暂存字段，
+ * 提供 get/set 与"取一个全局唯一的新便签 ID"的静态工厂方法。
+ * <p>注意：本类不做持久化，持久化由 WorkingNote 承担，二者构成"值对象 / 工作副本"的分工。
+ *
+ * @author MiNotes 维护小组
+ */
 public class Note {
     private ContentValues mNoteDiffValues;
     private NoteData mNoteData;

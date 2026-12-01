@@ -29,6 +29,11 @@ import net.micode.notes.data.Notes;
 import net.micode.notes.data.Notes.NoteColumns;
 
 
+/**
+ * 文件夹下拉列表适配器：把文件夹游标渲染为下拉菜单项，并统计每个文件夹的便签数。
+ *
+ * @author MiNotes 维护小组
+ */
 public class FoldersListAdapter extends CursorAdapter {
     public static final String [] PROJECTION = {
         NoteColumns.ID,

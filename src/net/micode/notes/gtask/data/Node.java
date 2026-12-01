@@ -20,6 +20,13 @@ import android.database.Cursor;
 
 import org.json.JSONObject;
 
+/**
+ * 同步对象抽象基类：定义远端（Google Tasks）与本地（便签）之间数据交换的统一协议，
+ * 声明 getCreateAction / getUpdateAction / setContentByRemoteJSON / setContentByLocalJSON 等
+ * 抽象方法，是"模板方法 + 多态"的典型应用——同步流程固定，差异由子类实现。
+ *
+ * @author MiNotes 维护小组
+ */
 public abstract class Node {
     public static final int SYNC_ACTION_NONE = 0;
 

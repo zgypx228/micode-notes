@@ -78,6 +78,14 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.HashSet;
 
+/**
+ * 便签列表主界面：App 的入口 Activity，负责文件夹与便签的树形导航、列表展示、
+ * 新建 / 删除 / 移动 / 导出、搜索入口、闹钟提醒设置以及桌面小部件的刷新。
+ * <p>架构位置：UI 层。通过 CursorAdapter + ContentObserver 与数据库保持被动同步，
+ * 自身不缓存业务数据，从而天然支持多界面数据一致性。
+ *
+ * @author MiNotes 维护小组
+ */
 public class NotesListActivity extends Activity implements OnClickListener, OnItemLongClickListener {
     private static final int FOLDER_NOTE_LIST_QUERY_TOKEN = 0;
 
@@ -408,6 +416,11 @@ public class NotesListActivity extends Activity implements OnClickListener, OnIt
 
     };
 
+    /**
+     * 发起异步列表查询。
+     * <p>查询放到 AsyncTask 中执行，避免在主线程做数据库 IO 造成卡顿（ANR）；
+     * 查询完成后通过 changeCursor 交给适配器，由框架负责视图刷新。
+     */
     private void startAsyncNotesListQuery() {
         String selection = (mCurrentFolderId == Notes.ID_ROOT_FOLDER) ? ROOT_FOLDER_SELECTION
                 : NORMAL_SELECTION;
@@ -462,6 +475,10 @@ public class NotesListActivity extends Activity implements OnClickListener, OnIt
         builder.show();
     }
 
+    /**
+     * 在当前文件夹下新建便签：先向数据库插入一条空记录拿到 ID，再跳转到编辑页，
+     * 保证编辑页一定能 load 到已存在的记录（避免"未保存即丢失"）。
+     */
     private void createNewNote() {
         Intent intent = new Intent(this, NoteEditActivity.class);
         intent.setAction(Intent.ACTION_INSERT_OR_EDIT);
@@ -469,6 +486,11 @@ public class NotesListActivity extends Activity implements OnClickListener, OnIt
         this.startActivityForResult(intent, REQUEST_CODE_NEW_NODE);
     }
 
+    /**
+     * 批量删除当前勾选的便签。
+     * <p>逻辑顺序：先取选中 ID 集合 → 判断是否为空 → 二次确认 → 调 DataUtils 批量删 →
+     * 退出多选模式并刷新列表。选中集合来自适配器的 position 映射，是缺陷 M5 的触发点。
+     */
     private void batchDelete() {
         new AsyncTask<Void, Void, HashSet<AppWidgetAttribute>>() {
             protected HashSet<AppWidgetAttribute> doInBackground(Void... unused) {
@@ -688,6 +710,10 @@ public class NotesListActivity extends Activity implements OnClickListener, OnIt
         }
     }
 
+    /**
+     * 刷新指定桌面小部件。按 widgetType 分派到 2x / 4x 两种 Provider，
+     * 通过 RemoteViews 跨进程更新界面。
+     */
     private void updateWidget(int appWidgetId, int appWidgetType) {
         Intent intent = new Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
         if (appWidgetType == Notes.TYPE_WIDGET_2X) {
@@ -824,6 +850,9 @@ public class NotesListActivity extends Activity implements OnClickListener, OnIt
         return true;
     }
 
+    /**
+     * 把全部便签导出为文本文件，成功后以 Toast 提示路径，属于 BackupUtils 的界面入口。
+     */
     private void exportNoteToText() {
         final BackupUtils backup = BackupUtils.getInstance(NotesListActivity.this);
         new AsyncTask<Void, Void, Integer>() {
