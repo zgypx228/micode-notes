@@ -93,13 +93,12 @@ public class NotesProvider extends ContentProvider {
         mHelper = NotesDatabaseHelper.getInstance(getContext());
         return true;
     }
-
-    @Override
     /**
      * 查询入口：按 URI 路由到 note 表或 data 表，并针对"单条"与"列表"两种 match 结果
      * 追加 _id 限制条件。
      * <p>注意 cursor.setNotificationUri 的调用——这是 CursorAdapter 能自动刷新的前提。
      */
+    @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs,
             String sortOrder) {
         Cursor c = null;
@@ -160,11 +159,10 @@ public class NotesProvider extends ContentProvider {
         }
         return c;
     }
-
-    @Override
     /**
      * 插入入口：写入后立即 notifyChange，驱动所有观察该 URI 的界面刷新。
      */
+    @Override
     public Uri insert(Uri uri, ContentValues values) {
         SQLiteDatabase db = mHelper.getWritableDatabase();
         long dataId = 0, noteId = 0, insertedId = 0;
@@ -197,11 +195,10 @@ public class NotesProvider extends ContentProvider {
 
         return ContentUris.withAppendedId(uri, insertedId);
     }
-
-    @Override
     /**
      * 删除入口。对系统文件夹做了保护性判断，防止上层误传导致系统目录被清空。
      */
+    @Override
     public int delete(Uri uri, String selection, String[] selectionArgs) {
         int count = 0;
         String id = null;
