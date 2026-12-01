@@ -68,6 +68,7 @@ import net.micode.notes.model.WorkingNote;
 import net.micode.notes.tool.BackupUtils;
 import net.micode.notes.tool.DataUtils;
 import net.micode.notes.tool.ResourceParser;
+import net.micode.notes.tool.SearchUtils;
 import net.micode.notes.ui.NotesListAdapter.AppWidgetAttribute;
 import net.micode.notes.widget.NoteWidgetProvider_2x;
 import net.micode.notes.widget.NoteWidgetProvider_4x;
@@ -108,6 +109,8 @@ public class NotesListActivity extends Activity implements OnClickListener, OnIt
     private BackgroundQueryHandler mBackgroundQueryHandler;
 
     private NotesListAdapter mNotesListAdapter;
+    /** 当前搜索串；非空时列表摘要按命中位置截取并高亮（维护项 M4）。 */
+    private String mUserQuery;
 
     private ListView mNotesListView;
 
@@ -153,6 +156,35 @@ public class NotesListActivity extends Activity implements OnClickListener, OnIt
          * Insert an introduction when user firstly use this application
          */
         setAppInfoFromRawRes();
+
+        // 维护项 M4：进入界面时先接管搜索串，保证首次查询也能高亮
+        handleSearchIntent(getIntent());
+    }
+
+    /**
+     * 从 Intent 中提取搜索串（维护项 M4）。
+     *
+     * <p>兼容两种来源：系统搜索框回传的 {@link Intent#ACTION_SEARCH}，
+     * 以及其它界面直接以 {@link SearchManager#QUERY} 作为 extra 启动本界面。
+     */
+    private void handleSearchIntent(Intent intent) {
+        if (intent == null) {
+            return;
+        }
+        mUserQuery = intent.getStringExtra(SearchManager.QUERY);
+        if (mNotesListAdapter != null) {
+            mNotesListAdapter.setHighlightQuery(query);
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent == null || !Intent.ACTION_SEARCH.equals(intent.getAction())) {
+            return;
+        }
+        setIntent(intent);
+        handleSearchIntent(intent);
     }
 
     @Override
@@ -227,6 +259,7 @@ public class NotesListActivity extends Activity implements OnClickListener, OnIt
         mNotesListView.setOnItemClickListener(new OnListItemClickListener());
         mNotesListView.setOnItemLongClickListener(this);
         mNotesListAdapter = new NotesListAdapter(this);
+        mNotesListAdapter.setHighlightQuery(mUserQuery);
         mNotesListView.setAdapter(mNotesListAdapter);
         mAddNewNote = (Button) findViewById(R.id.btn_new_note);
         mAddNewNote.setOnClickListener(this);
@@ -424,10 +457,22 @@ public class NotesListActivity extends Activity implements OnClickListener, OnIt
     private void startAsyncNotesListQuery() {
         String selection = (mCurrentFolderId == Notes.ID_ROOT_FOLDER) ? ROOT_FOLDER_SELECTION
                 : NORMAL_SELECTION;
+        String[] args = new String[] {
+                String.valueOf(mCurrentFolderId)
+        };
+
+        // 维护项 M4：存在搜索串时，在原有选择条件上叠加"摘要包含关键字"，
+        // 使列表页具备真正的过滤能力（原版列表页只能被动依赖数据库观察者刷新）。
+        if (!TextUtils.isEmpty(mUserQuery)) {
+            selection = "(" + selection + ") AND " + NoteColumns.SNIPPET + " LIKE ? ESCAPE '\\'";
+            args = new String[] {
+                    String.valueOf(mCurrentFolderId), "%" + SearchUtils.escapeLikePattern(mUserQuery.trim()) + "%"
+            };
+        }
+
         mBackgroundQueryHandler.startQuery(FOLDER_NOTE_LIST_QUERY_TOKEN, null,
-                Notes.CONTENT_NOTE_URI, NoteItemData.PROJECTION, selection, new String[] {
-                    String.valueOf(mCurrentFolderId)
-                }, NoteColumns.TYPE + " DESC," + NoteColumns.MODIFIED_DATE + " DESC");
+                Notes.CONTENT_NOTE_URI, NoteItemData.PROJECTION, selection, args,
+                NoteColumns.TYPE + " DESC," + NoteColumns.MODIFIED_DATE + " DESC");
     }
 
     private final class BackgroundQueryHandler extends AsyncQueryHandler {
