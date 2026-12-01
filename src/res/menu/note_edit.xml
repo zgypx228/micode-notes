@@ -59,4 +59,9 @@
     <item
         android:id="@+id/menu_markdown_preview"
         android:title="@string/menu_markdown_preview" />
+
+    <!-- 维护项 M3：语音转文字 -->
+    <item
+        android:id="@+id/menu_voice_input"
+        android:title="@string/menu_voice_input" />
 </menu>
