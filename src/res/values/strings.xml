@@ -132,4 +132,12 @@
         <item quantity="other"><xliff:g id="number" example="15">%1$s</xliff:g> results for \"<xliff:g id="search" example="???">%2$s</xliff:g>\"</item>
     </plurals>
 
+    <!-- 维护项 M1：大模型智能摘要与标签 -->
+    <string name="menu_ai_summary">AI 摘要与标签</string>
+    <string name="ai_dialog_title">AI 摘要</string>
+    <string name="ai_loading">正在生成摘要…</string>
+    <string name="ai_empty_content">便签内容为空，无需生成摘要</string>
+    <string name="ai_error_prefix">生成失败：</string>
+    <string name="ai_insert_tags">插入到正文</string>
+    <string name="ai_inserted">标签已插入正文</string>
 </resources>

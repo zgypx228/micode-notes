@@ -17,6 +17,7 @@
 package net.micode.notes.ui;
 
 import android.app.Activity;
+import android.app.SearchManager;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.appwidget.AppWidgetManager;
@@ -173,7 +174,7 @@ public class NotesListActivity extends Activity implements OnClickListener, OnIt
         }
         mUserQuery = intent.getStringExtra(SearchManager.QUERY);
         if (mNotesListAdapter != null) {
-            mNotesListAdapter.setHighlightQuery(query);
+            mNotesListAdapter.setHighlightQuery(mUserQuery);
         }
     }
 
