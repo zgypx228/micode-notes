@@ -60,6 +60,7 @@ import net.micode.notes.ai.LlmException;
 import net.micode.notes.ai.NoteAiTask;
 import net.micode.notes.data.Notes;
 import net.micode.notes.data.Notes.TextNote;
+import net.micode.notes.markdown.MarkdownPreviewActivity;
 import net.micode.notes.model.WorkingNote;
 import net.micode.notes.model.WorkingNote.NoteSettingChangedListener;
 import net.micode.notes.tool.SearchUtils;
@@ -541,6 +542,9 @@ public class NoteEditActivity extends Activity implements OnClickListener,
             case R.id.menu_ai_summary:
                 requestAiSummary();
                 break;
+            case R.id.menu_markdown_preview:
+                openMarkdownPreview();
+                break;
             case R.id.menu_font_size:
                 mFontSizeSelector.setVisibility(View.VISIBLE);
                 findViewById(sFontSelectorSelectionMap.get(mFontSizeId)).setVisibility(View.VISIBLE);
@@ -834,6 +838,27 @@ public class NoteEditActivity extends Activity implements OnClickListener,
             mWorkingNote.setWorkingText(mNoteEditor.getText().toString());
         }
         return hasChecked;
+    }
+
+    /**
+     * 打开 Markdown 预览（维护项 M2）。
+     *
+     * <p>先把编辑框内容回写到 {@link WorkingNote}，保证预览看到的是"最新输入"
+     * 而不是上次保存的版本；再把正文通过 Intent 传给预览界面，
+     * 预览界面不直接读数据库——职责单一，也便于单独调试。
+     */
+    private void openMarkdownPreview() {
+        getWorkingText();
+        String content = mWorkingNote.getContent();
+        if (TextUtils.isEmpty(content)) {
+            Toast.makeText(this, R.string.ai_empty_content, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(this, MarkdownPreviewActivity.class);
+        intent.putExtra(MarkdownPreviewActivity.EXTRA_CONTENT, content);
+        intent.putExtra(MarkdownPreviewActivity.EXTRA_TITLE, content.length() > 20
+                ? content.substring(0, 20) : content);
+        startActivity(intent);
     }
 
     /**
