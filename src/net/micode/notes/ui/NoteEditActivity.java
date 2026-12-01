@@ -20,6 +20,7 @@ import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.AlertDialog;
 import android.app.PendingIntent;
+import android.Manifest;
 import android.app.SearchManager;
 import android.appwidget.AppWidgetManager;
 import android.content.ContentUris;
@@ -27,7 +28,9 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Paint;
+import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.text.Spannable;
@@ -61,6 +64,7 @@ import net.micode.notes.ai.NoteAiTask;
 import net.micode.notes.data.Notes;
 import net.micode.notes.data.Notes.TextNote;
 import net.micode.notes.markdown.MarkdownPreviewActivity;
+import net.micode.notes.voice.VoiceNoteController;
 import net.micode.notes.model.WorkingNote;
 import net.micode.notes.model.WorkingNote.NoteSettingChangedListener;
 import net.micode.notes.tool.SearchUtils;
@@ -134,6 +138,9 @@ public class NoteEditActivity extends Activity implements OnClickListener,
 
     private static final String TAG = "NoteEditActivity";
 
+    /** 语音权限请求码（M3）。 */
+    private static final int REQUEST_CODE_AUDIO_PERMISSION = 1001;
+
     private HeadViewHolder mNoteHeaderHolder;
 
     private View mHeadViewPanel;
@@ -161,6 +168,12 @@ public class NoteEditActivity extends Activity implements OnClickListener,
     private LinearLayout mEditTextList;
 
     private String mUserQuery;
+
+    /** 语音输入控制器（维护项 M3），在 onDestroy 中释放。 */
+    private VoiceNoteController mVoiceController;
+
+    /** 开始语音输入前编辑框中的原有文本，识别结果追加在其后。 */
+    private String mVoiceBaseText = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -545,6 +558,9 @@ public class NoteEditActivity extends Activity implements OnClickListener,
             case R.id.menu_markdown_preview:
                 openMarkdownPreview();
                 break;
+            case R.id.menu_voice_input:
+                startVoiceInput();
+                break;
             case R.id.menu_font_size:
                 mFontSizeSelector.setVisibility(View.VISIBLE);
                 findViewById(sFontSelectorSelectionMap.get(mFontSizeId)).setVisibility(View.VISIBLE);
@@ -838,6 +854,93 @@ public class NoteEditActivity extends Activity implements OnClickListener,
             mWorkingNote.setWorkingText(mNoteEditor.getText().toString());
         }
         return hasChecked;
+    }
+
+    /**
+     * 开始语音记笔记（维护项 M3）。
+     *
+     * <p>流程：检查能力与权限 → 记录原有文本作为基线 → 启动识别 →
+     * 每次回调把"原文 + 识别结果"整体回填编辑框（保持光标在末尾）。
+     */
+    private void startVoiceInput() {
+        if (!VoiceNoteController.isAvailable(this)) {
+            Toast.makeText(this, R.string.voice_unavailable, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!hasAudioPermission()) {
+            requestAudioPermission();
+            return;
+        }
+
+        mVoiceBaseText = mNoteEditor.getText().toString();
+        mVoiceController = new VoiceNoteController(this, new VoiceNoteController.Listener() {
+            @Override
+            public void onTextChanged(String text) {
+                mNoteEditor.setText(mVoiceBaseText + text);
+                mNoteEditor.setSelection(mNoteEditor.getText().length());
+            }
+
+            @Override
+            public void onFinished(String committedText) {
+                if (committedText == null || committedText.length() == 0) {
+                    Toast.makeText(NoteEditActivity.this, R.string.voice_no_result,
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                mNoteEditor.setText(mVoiceBaseText + committedText);
+                mNoteEditor.setSelection(mNoteEditor.getText().length());
+                saveNote();
+                Toast.makeText(NoteEditActivity.this, R.string.voice_done,
+                        Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(String message) {
+                Toast.makeText(NoteEditActivity.this, message, Toast.LENGTH_LONG).show();
+            }
+        });
+        mVoiceController.start();
+        Toast.makeText(this, R.string.voice_speaking, Toast.LENGTH_SHORT).show();
+    }
+
+    private boolean hasAudioPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return true;
+        }
+        return checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void requestAudioPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return;
+        }
+        requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO},
+                REQUEST_CODE_AUDIO_PERMISSION);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQUEST_CODE_AUDIO_PERMISSION) {
+            return;
+        }
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            startVoiceInput();
+        } else {
+            Toast.makeText(this, R.string.voice_permission_denied, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        // 必须释放，否则 SpeechRecognizer 会持有 Activity 造成内存泄漏
+        if (mVoiceController != null) {
+            mVoiceController.release();
+            mVoiceController = null;
+        }
+        super.onDestroy();
     }
 
     /**

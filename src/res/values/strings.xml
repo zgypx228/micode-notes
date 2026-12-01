@@ -149,4 +149,12 @@
     <string name="markdown_export_done">已导出到：</string>
     <string name="markdown_export_failed">导出失败，请检查存储空间</string>
     <string name="markdown_export_no_storage">外部存储不可用，无法导出</string>
+
+    <!-- 维护项 M3：语音转文字笔记 -->
+    <string name="menu_voice_input">语音记笔记</string>
+    <string name="voice_speaking">请开始说话…</string>
+    <string name="voice_done">语音内容已插入</string>
+    <string name="voice_no_result">没有识别到内容，请重试</string>
+    <string name="voice_unavailable">当前设备不支持语音识别</string>
+    <string name="voice_permission_denied">未获得录音权限，无法使用语音记笔记</string>
 </resources>
