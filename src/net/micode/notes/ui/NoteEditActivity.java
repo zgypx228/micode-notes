@@ -53,6 +53,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import net.micode.notes.R;
+import net.micode.notes.ai.AiCacheStore;
+import net.micode.notes.ai.AiResult;
+import net.micode.notes.ai.AiSettings;
+import net.micode.notes.ai.LlmException;
+import net.micode.notes.ai.NoteAiTask;
 import net.micode.notes.data.Notes;
 import net.micode.notes.data.Notes.TextNote;
 import net.micode.notes.model.WorkingNote;
@@ -533,6 +538,9 @@ public class NoteEditActivity extends Activity implements OnClickListener,
                 builder.setNegativeButton(android.R.string.cancel, null);
                 builder.show();
                 break;
+            case R.id.menu_ai_summary:
+                requestAiSummary();
+                break;
             case R.id.menu_font_size:
                 mFontSizeSelector.setVisibility(View.VISIBLE);
                 findViewById(sFontSelectorSelectionMap.get(mFontSizeId)).setVisibility(View.VISIBLE);
@@ -828,6 +836,74 @@ public class NoteEditActivity extends Activity implements OnClickListener,
         return hasChecked;
     }
 
+    /**
+     * 触发大模型摘要（维护项 M1）。
+     *
+     * <p>界面只负责取正文、启动后台任务、处理回调；具体编排在
+     * {@link NoteAiTask} 与 {@link net.micode.notes.ai.NoteAiService} 中，
+     * 三层职责清晰，任一层的测试都不需要拉起 Activity。
+     */
+    private void requestAiSummary() {
+        final String content = mWorkingNote.getContent();
+        if (TextUtils.isEmpty(content == null ? null : content.trim())) {
+            Toast.makeText(this, R.string.ai_empty_content, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(this, R.string.ai_loading, Toast.LENGTH_SHORT).show();
+        new NoteAiTask(this, AiSettings.load(this), mWorkingNote.getNoteId(), content,
+                new NoteAiTask.Callback() {
+                    @Override
+                    public void onSuccess(AiResult result) {
+                        showAiResultDialog(result);
+                    }
+
+                    @Override
+                    public void onFailure(LlmException error) {
+                        Toast.makeText(NoteEditActivity.this,
+                                getString(R.string.ai_error_prefix) + error.getMessage(),
+                                Toast.LENGTH_LONG).show();
+                    }
+                }).execute();
+    }
+
+    /** 展示摘要与标签，并提供"插入到正文"的快捷操作。 */
+    private void showAiResultDialog(final AiResult result) {
+        StringBuilder message = new StringBuilder(result.getSummary());
+        if (!result.getTags().isEmpty()) {
+            message.append("\n\n");
+            for (String tag : result.getTags()) {
+                message.append('#').append(tag).append(' ');
+            }
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.ai_dialog_title)
+                .setMessage(message.toString().trim())
+                .setPositiveButton(R.string.ai_insert_tags,
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                insertTagsToNote(result);
+                            }
+                        })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** 把标签以 "#标签" 形式追加到正文末尾，并落库。 */
+    private void insertTagsToNote(AiResult result) {
+        if (result.getTags().isEmpty()) {
+            return;
+        }
+        StringBuilder suffix = new StringBuilder();
+        suffix.append('\n').append('\n');
+        for (String tag : result.getTags()) {
+            suffix.append('#').append(tag).append(' ');
+        }
+        mNoteEditor.getText().append(suffix.toString());
+        saveNote();
+        Toast.makeText(this, R.string.ai_inserted, Toast.LENGTH_SHORT).show();
+    }
+
     private boolean saveNote() {
         getWorkingText();
         boolean saved = mWorkingNote.saveNote();
@@ -840,6 +916,8 @@ public class NoteEditActivity extends Activity implements OnClickListener,
              * {@link #RESULT_OK} is used to identify the create/edit state
              */
             setResult(RESULT_OK);
+            // 正文已变更，摘要缓存失效（维护项 M1）：避免出现"内容改了、摘要还是旧的"
+            new AiCacheStore(this).remove(mWorkingNote.getNoteId());
         }
         return saved;
     }

@@ -49,4 +49,9 @@
     <item
         android:id="@+id/menu_delete_remind"
         android:title="@string/menu_remove_remind" />
+
+    <!-- 维护项 M1：调用大模型生成摘要与标签 -->
+    <item
+        android:id="@+id/menu_ai_summary"
+        android:title="@string/menu_ai_summary" />
 </menu>

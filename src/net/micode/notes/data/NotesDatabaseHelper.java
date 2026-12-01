@@ -38,12 +38,15 @@ import net.micode.notes.data.Notes.NoteColumns;
 public class NotesDatabaseHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "note.db";
 
-    private static final int DB_VERSION = 4;
+    private static final int DB_VERSION = 5;
 
     public interface TABLE {
         public static final String NOTE = "note";
 
         public static final String DATA = "data";
+
+        /** AI 摘要缓存表（维护项 M1 新增）。 */
+        public static final String AI_CACHE = "note_ai";
     }
 
     private static final String TAG = "NotesDatabaseHelper";
@@ -307,7 +310,11 @@ public class NotesDatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(DATA_UPDATE_NOTE_CONTENT_ON_DELETE_TRIGGER);
     }
 
-    static synchronized NotesDatabaseHelper getInstance(Context context) {
+    /**
+     * 获取单例。维护项 M1 起对包外开放：AI 缓存访问器位于 {@code ai} 包，
+     * 需要复用同一个 SQLiteOpenHelper 实例，避免重复打开数据库连接。
+     */
+    public static synchronized NotesDatabaseHelper getInstance(Context context) {
         if (mInstance == null) {
             mInstance = new NotesDatabaseHelper(context);
         }
@@ -318,6 +325,35 @@ public class NotesDatabaseHelper extends SQLiteOpenHelper {
     public void onCreate(SQLiteDatabase db) {
         createNoteTable(db);
         createDataTable(db);
+        createAiCacheTable(db);
+    }
+
+    /**
+     * 创建 AI 摘要缓存表（维护项 M1）。
+     *
+     * <p>为什么不直接放 SharedPreferences：摘要与标签是"每条便签一份"的结构化数据，
+     * 需要按 note_id 快速点查、随便签删除级联清理、并支持按更新时间批量失效，
+     * 这些用键值存储都要靠字符串拼接，用表最自然。
+     *
+     * <p>note_id 直接作为主键（一条便签只有一份最新摘要），
+     * 写入时用 REPLACE 语义覆盖，天然实现"后写覆盖先写"。
+     */
+    public void createAiCacheTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE.AI_CACHE + " ("
+                + AiCacheColumns.NOTE_ID + " INTEGER PRIMARY KEY, "
+                + AiCacheColumns.SUMMARY + " TEXT NOT NULL DEFAULT '', "
+                + AiCacheColumns.TAGS + " TEXT NOT NULL DEFAULT '', "
+                + AiCacheColumns.MODEL + " TEXT NOT NULL DEFAULT '', "
+                + AiCacheColumns.UPDATED_DATE + " INTEGER NOT NULL DEFAULT 0)");
+    }
+
+    /** AI 摘要缓存表的列定义（维护项 M1）。 */
+    public interface AiCacheColumns {
+        String NOTE_ID = "note_id";
+        String SUMMARY = "summary";
+        String TAGS = "tags";
+        String MODEL = "model";
+        String UPDATED_DATE = "updated_date";
     }
 
     @Override
@@ -339,6 +375,11 @@ public class NotesDatabaseHelper extends SQLiteOpenHelper {
 
         if (oldVersion == 3) {
             upgradeToV4(db);
+            oldVersion++;
+        }
+
+        if (oldVersion == 4) {
+            upgradeToV5(db);
             oldVersion++;
         }
 
@@ -373,6 +414,16 @@ public class NotesDatabaseHelper extends SQLiteOpenHelper {
         values.put(NoteColumns.ID, Notes.ID_TRASH_FOLER);
         values.put(NoteColumns.TYPE, Notes.TYPE_SYSTEM);
         db.insert(TABLE.NOTE, null, values);
+    }
+
+    /**
+     * V4 → V5：新增 AI 摘要缓存表（维护项 M1）。
+     *
+     * <p>纯增量变更（新建表，不改动既有表），因此无需迁移历史数据，
+     * 老库升级后功能立即可用，仅首次使用时缓存为空。
+     */
+    private void upgradeToV5(SQLiteDatabase db) {
+        createAiCacheTable(db);
     }
 
     private void upgradeToV4(SQLiteDatabase db) {
