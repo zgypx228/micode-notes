@@ -26,6 +26,12 @@ import net.micode.notes.data.Notes.NoteColumns;
 import net.micode.notes.tool.DataUtils;
 
 
+/**
+ * 列表项数据对象：把游标当前行一次性解析为强类型字段（含首项 / 末项 / 唯一项标记），
+ * 使视图层不再直接感知列下标，是 Cursor 与 View 之间的适配层。
+ *
+ * @author MiNotes 维护小组
+ */
 public class NoteItemData {
     static final String [] PROJECTION = new String [] {
         NoteColumns.ID,
@@ -76,6 +82,11 @@ public class NoteItemData {
     private boolean mIsOneNoteFollowingFolder;
     private boolean mIsMultiNotesFollowingFolder;
 
+    /**
+     * 从游标当前行一次性解析出全部展示所需字段。
+     * <p>用列下标常量（ID_COLUMN 等）而非字符串 getColumnIndex，
+     * 前提是查询投影顺序固定，属于"以约定换性能"的取舍。
+     */
     public NoteItemData(Context context, Cursor cursor) {
         mId = cursor.getLong(ID_COLUMN);
         mAlertDate = cursor.getLong(ALERTED_DATE_COLUMN);

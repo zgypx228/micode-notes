@@ -36,6 +36,12 @@ import java.io.IOException;
 import java.io.PrintStream;
 
 
+/**
+ * 备份与恢复工具（单例）：把全部便签导出为纯文本文件，或从文本文件批量导入，
+ * 用于跨设备迁移数据；内部处理外部存储可用性判断与文件命名。
+ *
+ * @author MiNotes 维护小组
+ */
 public class BackupUtils {
     private static final String TAG = "BackupUtils";
     // Singleton stuff

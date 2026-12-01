@@ -32,6 +32,12 @@ import net.micode.notes.tool.ResourceParser;
 import net.micode.notes.ui.NoteEditActivity;
 import net.micode.notes.ui.NotesListActivity;
 
+/**
+ * 桌面小部件基类：实现 AppWidgetProvider 的更新 / 删除逻辑，按便签 ID 渲染小部件内容；
+ * 2x 与 4x 两种尺寸通过子类覆写布局资源实现复用。
+ *
+ * @author MiNotes 维护小组
+ */
 public abstract class NoteWidgetProvider extends AppWidgetProvider {
     public static final String [] PROJECTION = new String [] {
         NoteColumns.ID,

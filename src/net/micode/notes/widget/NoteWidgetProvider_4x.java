@@ -24,6 +24,11 @@ import net.micode.notes.data.Notes;
 import net.micode.notes.tool.ResourceParser;
 
 
+/**
+ * 4x4 尺寸桌面小部件：仅覆写布局与尺寸相关资源，其余逻辑继承自基类。
+ *
+ * @author MiNotes 维护小组
+ */
 public class NoteWidgetProvider_4x extends NoteWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {

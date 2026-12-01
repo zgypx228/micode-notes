@@ -16,6 +16,12 @@
 
 package net.micode.notes.gtask.exception;
 
+/**
+ * 同步动作失败异常（非受检）：表示一次 gtask 操作在语义上失败（如服务端拒绝），
+ * 与网络异常区分开，便于上层决定"重试"还是"放弃"。
+ *
+ * @author MiNotes 维护小组
+ */
 public class ActionFailureException extends RuntimeException {
     private static final long serialVersionUID = 4425249765923293627L;
 

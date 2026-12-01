@@ -29,6 +29,12 @@ import net.micode.notes.ui.NotesListActivity;
 import net.micode.notes.ui.NotesPreferenceActivity;
 
 
+/**
+ * 同步任务的异步外壳：继承 AsyncTask，把耗时的 {@link GTaskManager#sync} 放到后台线程，
+ * 并通过 publishProgress 把进度回传主线程更新通知栏，实现 UI 与同步解耦。
+ *
+ * @author MiNotes 维护小组
+ */
 public class GTaskASyncTask extends AsyncTask<Void, String, Integer> {
 
     private static int GTASK_SYNC_NOTIFICATION_ID = 5234235;

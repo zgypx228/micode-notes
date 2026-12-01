@@ -25,6 +25,13 @@ import android.util.Log;
 
 import java.util.HashMap;
 
+/**
+ * 外部数据适配器：根据电话号码反查系统联系人姓名，用于把通话记录便签显示为"张三的来电"。
+ * <p>属于"防腐层"的雏形——把 Android 联系人 Provider 的查询细节封装在此，
+ * 上层 UI 只需关心返回的显示名，降低了对系统 API 的耦合。
+ *
+ * @author MiNotes 维护小组
+ */
 public class Contact {
     private static HashMap<String, String> sContactCache;
     private static final String TAG = "Contact";

@@ -25,6 +25,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 
+/**
+ * 同步元数据：记录便签与远端 gid 的映射关系及最后同步版本号，用于增量同步判定。
+ *
+ * @author MiNotes 维护小组
+ */
 public class MetaData extends Task {
     private final static String TAG = MetaData.class.getSimpleName();
 

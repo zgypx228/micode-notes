@@ -30,6 +30,12 @@ import net.micode.notes.tool.DataUtils;
 import net.micode.notes.tool.ResourceParser.NoteItemBgResources;
 
 
+/**
+ * 列表项自定义视图：组合标题、时间、摘要、闹钟图标与多选框，对外暴露 bind 方法完成
+ * "数据 → 视图"的一次性绑定，是典型的"胖视图 + 瘦适配器"分工。
+ *
+ * @author MiNotes 维护小组
+ */
 public class NotesListItem extends LinearLayout {
     private ImageView mAlert;
     private TextView mTitle;

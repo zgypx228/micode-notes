@@ -16,6 +16,11 @@
 
 package net.micode.notes.gtask.exception;
 
+/**
+ * 网络失败异常（受检）：表示同步过程中发生 IO / 连接错误，调用方必须显式处理。
+ *
+ * @author MiNotes 维护小组
+ */
 public class NetworkFailureException extends Exception {
     private static final long serialVersionUID = 2107610287180234136L;
 

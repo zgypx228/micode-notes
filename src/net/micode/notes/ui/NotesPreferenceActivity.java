@@ -48,6 +48,11 @@ import net.micode.notes.data.Notes.NoteColumns;
 import net.micode.notes.gtask.remote.GTaskSyncService;
 
 
+/**
+ * 设置界面：提供同步账号绑定、字体大小、默认便签本等偏好项，并触发同步与清空数据等操作。
+ *
+ * @author MiNotes 维护小组
+ */
 public class NotesPreferenceActivity extends PreferenceActivity {
     public static final String PREFERENCE_NAME = "notes_preferences";
 

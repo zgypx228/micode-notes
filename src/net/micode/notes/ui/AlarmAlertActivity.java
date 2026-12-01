@@ -40,6 +40,11 @@ import net.micode.notes.tool.DataUtils;
 import java.io.IOException;
 
 
+/**
+ * 闹钟提醒界面：便签到点后弹出的全屏提醒 Activity，负责响铃、亮屏与"稍后提醒 / 关闭"交互。
+ *
+ * @author MiNotes 维护小组
+ */
 public class AlarmAlertActivity extends Activity implements OnClickListener, OnDismissListener {
     private long mNoteId;
     private String mSnippet;

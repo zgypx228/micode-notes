@@ -32,6 +32,14 @@ import net.micode.notes.data.Notes.TextNote;
 import net.micode.notes.tool.ResourceParser.NoteBgResources;
 
 
+/**
+ * 工作副本（Working Copy）：编辑场景下的核心模型，持有一个 Note 及其若干 TextNote/CallNote 数据项，
+ * 负责 loadNote / loadNoteData 的装配、saveNote 的落库以及 UI 状态（背景色、字体、清单模式、闹钟）的变更通知。
+ * <p>设计模式：观察者模式（NoteSettingChangedListener）——UI 注册监听，模型状态变化后回调刷新，
+ * 避免模型反向依赖 Activity。
+ *
+ * @author MiNotes 维护小组
+ */
 public class WorkingNote {
     // Note for the working note
     private Note mNote;
@@ -146,6 +154,10 @@ public class WorkingNote {
         loadNoteData();
     }
 
+    /**
+     * 装配附件数据：查询 data 表中 note_id 等于当前便签的所有行，
+     * 按 MIME 类型分派到 TextNote / CallNote，实现"一条便签多种数据"的扩展结构。
+     */
     private void loadNoteData() {
         Cursor cursor = mContext.getContentResolver().query(Notes.CONTENT_DATA_URI, DATA_PROJECTION,
                 DataColumns.NOTE_ID + "=?", new String[] {
@@ -187,6 +199,12 @@ public class WorkingNote {
         return new WorkingNote(context, id, 0);
     }
 
+    /**
+     * 把工作副本写回数据库。
+     * <p>1) 先用 isWorthSaving 判断是否真的有改动，避免无谓写库；
+     * 2) 再分别落 note 表与 data 表，最后把 widget 一并刷新；
+     * 3) 方法加 synchronized，防止编辑页与桌面小部件并发写同一条便签。
+     */
     public synchronized boolean saveNote() {
         if (isWorthSaving()) {
             if (!existInDatabase()) {
@@ -216,6 +234,10 @@ public class WorkingNote {
         return mNoteId > 0;
     }
 
+    /**
+     * 脏数据判定：仅当"存在于数据库"或"正文非空"时才值得保存，
+     * 从而避免用户点开便签又直接退出时产生大量空记录。
+     */
     private boolean isWorthSaving() {
         if (mIsDeleted || (!existInDatabase() && TextUtils.isEmpty(mContent))
                 || (existInDatabase() && !mNote.isLocalModified())) {
@@ -229,6 +251,9 @@ public class WorkingNote {
         mNoteSettingStatusListener = l;
     }
 
+    /**
+     * 设置 / 取消闹钟，并以观察者模式通知 UI 与系统的 AlarmManager 同步更新。
+     */
     public void setAlertDate(long date, boolean set) {
         if (date != mAlertDate) {
             mAlertDate = date;
@@ -239,6 +264,9 @@ public class WorkingNote {
         }
     }
 
+    /**
+     * 把便签移入或移出回收站（软删除），而非物理删除，为用户提供"后悔药"。
+     */
     public void markDeleted(boolean mark) {
         mIsDeleted = mark;
         if (mWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID

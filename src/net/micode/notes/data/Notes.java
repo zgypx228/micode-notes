@@ -17,6 +17,14 @@
 package net.micode.notes.data;
 
 import android.net.Uri;
+/**
+ * 数据契约层：集中定义便签数据库的全部"契约"——数据库 authority、两张表的列名常量、
+ * 系统文件夹保留 ID、Intent 传参键名以及对外暴露的 Content URI。
+ * <p>本类不含任何逻辑，是全工程唯一的表结构"单一事实来源"，ContentProvider、
+ * DatabaseHelper、model 层与 UI 层都通过引用这里的常量来避免硬编码字符串。
+ *
+ * @author MiNotes 维护小组
+ */
 public class Notes {
     public static final String AUTHORITY = "micode_notes";
     public static final String TAG = "Notes";

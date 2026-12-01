@@ -38,6 +38,12 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 
 
+/**
+ * 本地便签的内存映像：聚合 note 表一行与其下属的若干 SqlData，是同步引擎操作本地库的
+ * 唯一入口；同时承担"脏标记"（local_modified）维护职责。
+ *
+ * @author MiNotes 维护小组
+ */
 public class SqlNote {
     private static final String TAG = SqlNote.class.getSimpleName();
 

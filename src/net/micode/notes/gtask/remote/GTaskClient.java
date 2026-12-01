@@ -61,6 +61,12 @@ import java.util.zip.Inflater;
 import java.util.zip.InflaterInputStream;
 
 
+/**
+ * 远端通信客户端（单例）：封装 Google Tasks 的 HTTP 认证与请求细节，
+ * 对上提供 login、getTaskList、createTask 等语义化方法，屏蔽协议层。
+ *
+ * @author MiNotes 维护小组
+ */
 public class GTaskClient {
     private static final String TAG = GTaskClient.class.getSimpleName();
 

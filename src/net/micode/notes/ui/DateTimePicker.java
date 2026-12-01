@@ -28,6 +28,12 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.NumberPicker;
 
+/**
+ * 日期时间选择控件：由年、月、日、时、分、上下午六个 NumberPicker 组合而成，
+ * 内部维护 Calendar 并处理跨字段联动（如月末日期回退、12/24 小时制切换）。
+ *
+ * @author MiNotes 维护小组
+ */
 public class DateTimePicker extends FrameLayout {
 
     private static final boolean DEFAULT_ENABLE_STATE = true;

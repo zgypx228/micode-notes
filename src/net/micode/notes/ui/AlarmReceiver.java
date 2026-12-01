@@ -20,6 +20,11 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
+/**
+ * 闹钟广播接收器：接收 AlarmManager 到点广播，查询对应便签并拉起提醒界面。
+ *
+ * @author MiNotes 维护小组
+ */
 public class AlarmReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {

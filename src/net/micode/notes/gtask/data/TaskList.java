@@ -30,6 +30,11 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 
 
+/**
+ * 同步对象：对应 Google Tasks 中的一个 tasklist（即便签的"文件夹"）。
+ *
+ * @author MiNotes 维护小组
+ */
 public class TaskList extends Node {
     private static final String TAG = TaskList.class.getSimpleName();
 

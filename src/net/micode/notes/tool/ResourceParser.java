@@ -22,6 +22,12 @@ import android.preference.PreferenceManager;
 import net.micode.notes.R;
 import net.micode.notes.ui.NotesPreferenceActivity;
 
+/**
+ * 资源映射器：把"背景色 ID / 字号 ID"等业务枚举映射到具体 drawable 与 style 资源，
+ * 使模型层只保存整型 ID，不直接持有资源引用。
+ *
+ * @author MiNotes 维护小组
+ */
 public class ResourceParser {
 
     public static final int YELLOW           = 0;
