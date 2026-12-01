@@ -140,4 +140,13 @@
     <string name="ai_error_prefix">生成失败：</string>
     <string name="ai_insert_tags">插入到正文</string>
     <string name="ai_inserted">标签已插入正文</string>
+
+    <!-- 维护项 M2：Markdown 预览与导出 -->
+    <string name="menu_markdown_preview">Markdown 预览</string>
+    <string name="markdown_preview_title">Markdown 预览</string>
+    <string name="markdown_export_html">导出为 HTML</string>
+    <string name="markdown_export_md">导出为 Markdown</string>
+    <string name="markdown_export_done">已导出到：</string>
+    <string name="markdown_export_failed">导出失败，请检查存储空间</string>
+    <string name="markdown_export_no_storage">外部存储不可用，无法导出</string>
 </resources>

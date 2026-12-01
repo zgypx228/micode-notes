@@ -54,4 +54,9 @@
     <item
         android:id="@+id/menu_ai_summary"
         android:title="@string/menu_ai_summary" />
+
+    <!-- 维护项 M2：Markdown 预览与导出 -->
+    <item
+        android:id="@+id/menu_markdown_preview"
+        android:title="@string/menu_markdown_preview" />
 </menu>

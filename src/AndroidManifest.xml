@@ -80,6 +80,13 @@
                 android:resource="@xml/searchable" />
         </activity>
 
+        <!-- 维护项 M2：Markdown 预览界面 -->
+        <activity
+            android:name=".markdown.MarkdownPreviewActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/markdown_preview_title"
+            android:theme="@style/NoteTheme" />
+
         <provider
             android:name="net.micode.notes.data.NotesProvider"
             android:authorities="micode_notes"
