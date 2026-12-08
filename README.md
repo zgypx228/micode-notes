@@ -128,7 +128,13 @@ OK (107 tests)
 | `实践考评-阅读维护开源软件的团队自评报告.xlsx` | 3 页，10 个描述要素 + 5 人贡献度 |
 | `figs/` | UML / 原型图源（用例图、包图、类图、原型图、统计图） |
 
-## 七、说明
+## 七、许可与致谢
+
+- 原始代码版权归 **The MiCode Open Source Community**（`src/NOTICE`），采用 **Apache License 2.0** 授权；本仓库作为其衍生作品，同样以 Apache-2.0 发布，许可证全文见 [`LICENSE`](LICENSE)。
+- 新增的 `ai/`、`markdown/`、`voice/`、`ui/selection/`、`tool/SearchUtils` 等模块由本组编写，同样置于 Apache-2.0 之下。
+
+## 八、说明
+
 
 - 本工程为 ADT（Eclipse）时代的 Android 工程结构，原始代码不含 Gradle 构建脚本；`src` 为源码级导入，便于逐行标注与对照。
 - 大模型仅用于辅助生成注释草稿、审查静态告警与润色文档，所有代码改动均经人工审阅并在 `develop` 上逐项验证。
