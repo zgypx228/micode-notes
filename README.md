@@ -6,6 +6,7 @@
 - 本次实践：原始代码 **39 个类 / 10040 行**；维护后 **60 个类 / 13750 行**（有效代码 9291 行）
 - 维护项：**5 项**（新增功能 3 + 改进功能 1 + 缺陷修复 1），作业要求 ≥ ⌈5/2⌉ = 3 项
 - 单元测试：**8 个测试类、107 个用例，全部通过**（纯 JVM，约 0.2 s）
+- 小组：**马轩（组长）、陈然、郭鹏、代嘉恒、刘洋**（5 人）
 
 ---
 
@@ -36,22 +37,22 @@
 |---|---|
 | `master` | **原始代码基线**，`729c2cb` 为唯一提交，可随时对照维护前状态 |
 | `develop` | 集成分支，所有维护项经 `--no-ff` 合并到此，也是仓库默认分支 |
-| `feature/zhangsan` | 代码标注（39 个类补 Javadoc） |
-| `feature/zhaoliu` | M4 搜索高亮增强 + 正则元字符崩溃修复 |
-| `feature/sunqi` | M5 批量多选误删缺陷修复 |
-| `feature/lisi` | M1 基于大模型的智能摘要与标签 |
-| `feature/wangwu` | M2 Markdown 预览与导出、M3 语音转文字笔记 |
+| `feature/maxuan` | 马轩：代码标注（39 个类补 Javadoc） |
+| `feature/chenran` | 陈然：M4 搜索高亮增强 + 正则元字符崩溃修复 |
+| `feature/liuyang` | 刘洋：M5 批量多选误删缺陷修复 |
+| `feature/guopeng` | 郭鹏：M1 基于大模型的智能摘要与标签 |
+| `feature/daijiaheng` | 代嘉恒：M2 Markdown 预览与导出、M3 语音转文字笔记 |
 
 合并历史（`git log --graph`）：
 
 ```
 master 729c2cb  导入原始代码（维护前基线）
-  └─ 77b261b  merge: 代码标注            ← feature/zhangsan
-      └─ 8f74bd1  merge: 搜索增强 M4      ← feature/zhaoliu
-          └─ 204bb85  merge: 多选缺陷修复 M5 ← feature/sunqi
-              └─ 20a25dd  merge: AI 摘要与标签 M1 ← feature/lisi
-                  └─ 6185cda  merge: Markdown M2   ← feature/wangwu
-                      └─ e957d78  merge: 语音笔记 M3 ← feature/wangwu
+  └─ 3c1dc3c  merge: 代码标注             ← feature/maxuan（马轩）
+      └─ e075fc7  merge: 搜索增强 M4       ← feature/chenran（陈然）
+          └─ 1b72c97  merge: 多选缺陷修复 M5 ← feature/liuyang（刘洋）
+              └─ 68bc0e3  merge: AI 摘要与标签 M1 ← feature/guopeng（郭鹏）
+                  └─ 7734100  merge: Markdown M2   ← feature/daijiaheng（代嘉恒）
+                      └─ 455c7fe  merge: 语音笔记 M3 ← feature/daijiaheng（代嘉恒）
 ```
 
 共 6 个 merge 节点、8 次非合并提交；每个 feature 分支均以 `--no-ff` 合并，保留完整分支拓扑，便于逐项回溯与评阅。
@@ -138,4 +139,4 @@ OK (107 tests)
 
 - 本工程为 ADT（Eclipse）时代的 Android 工程结构，原始代码不含 Gradle 构建脚本；`src` 为源码级导入，便于逐行标注与对照。
 - 大模型仅用于辅助生成注释草稿、审查静态告警与润色文档，所有代码改动均经人工审阅并在 `develop` 上逐项验证。
-- 组员姓名在文档中暂用占位（张三、李四、王五、赵六、孙七），提交前替换为真实姓名。
+- 小组分工与贡献度：马轩 1.00（标注、集成、PPT 统筹）、陈然 0.90（标注复核、M4、UML）、郭鹏 1.10（M1）、代嘉恒 1.05（M2+M3）、刘洋 0.95（M5、单元测试、质量报告），平均 1.00。
