@@ -1,0 +1,14 @@
+* text=auto
+
+# 脚本必须保持 LF，否则在 Windows 上克隆后 bash 会因 \r 无法执行
+*.sh   text eol=lf
+*.java text eol=lf
+*.md   text eol=lf
+*.xml  text eol=lf
+
+# 二进制文件不做换行转换
+*.jar  binary
+*.png  binary
+*.docx binary
+*.pptx binary
+*.xlsx binary
